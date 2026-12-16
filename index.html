@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Name - Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><a href="#portfolio">Your Name</a></h1>
+  <nav>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="https://www.instagram.com/" class="social">Instagram</a>
+  </nav>
+  <div class="controls">
+    <p><button id="prev">prev</button> / <button id="next">next</button></p>
+    <button id="toggle">show thumbnails</button>
+  </div>
+</header>
+
+<main>
+  <section id="portfolio">
+    <img id="main" alt="">
+    <div id="thumbs" hidden></div>
+  </section>
+  <section id="about" hidden><p>A few lines about you and your work.</p></section>
+  <section id="contact" hidden><p><a href="mailto:you@example.com">you@example.com</a></p></section>
+</main>
+
+<script>
+  // Your pictures: file name and caption. Add one line per picture.
+  const photos = [
+    ['photos/1.svg', 'Title, place'],
+    ['photos/2.svg', 'Title, place'],
+    ['photos/3.svg', 'Title, place'],
+    ['photos/4.svg', 'Title, place'],
+    ['photos/5.svg', 'Title, place'],
+    ['photos/6.svg', 'Title, place'],
+  ];
+  const $ = id => document.getElementById(id);
+  let i = 0;
+  function show(n) {
+    i = (n + photos.length) % photos.length;
+    $('main').src = photos[i][0];
+    $('main').alt = photos[i][1];
+    [...$('thumbs').children].forEach((t, k) => t.classList.toggle('on', k === i));
+  }
+  photos.forEach(([src, text], k) => {
+    const b = document.createElement('button');
+    const img = new Image();
+    img.src = src; img.alt = text; img.loading = 'lazy';
+    b.append(img);
+    b.onclick = () => { show(k); thumbs(false); };
+    $('thumbs').append(b);
+  });
+  function thumbs(on) {
+    $('thumbs').hidden = !on;
+    $('main').hidden = on;
+    $('toggle').textContent = (on ? 'hide' : 'show') + ' thumbnails';
+  }
+  $('prev').onclick = () => { show(i - 1); thumbs(false); };
+  $('next').onclick = $('main').onclick = () => { show(i + 1); thumbs(false); };
+  $('toggle').onclick = () => thumbs($('thumbs').hidden);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+  function page() {
+    const id = ['about', 'contact'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'portfolio';
+    document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
+    document.querySelector('.controls').hidden = id !== 'portfolio';
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + id));
+  }
+  addEventListener('hashchange', page);
+  show(0); page();
+</script>
+</body>
+</html>
